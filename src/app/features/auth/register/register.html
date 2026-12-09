@@ -1,0 +1,190 @@
+
+<div class="register-container">
+  <div class="register-card">
+    <h2>Officer Registration</h2>
+    <p>Create your officer account</p>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-group">
+        <label>Full Name</label>
+        <input
+          type="text"
+          formControlName="fullName"
+          placeholder="Enter your full name"
+          [class.invalid]="registerForm.controls.fullName.invalid && (registerForm.controls.fullName.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.fullName.hasError('required') && (registerForm.controls.fullName.touched || isSubmitted)) {
+          <small class="field-error">Full name is required.</small>
+        } @else if (registerForm.controls.fullName.hasError('maxlength') && (registerForm.controls.fullName.touched || isSubmitted)) {
+          <small class="field-error">Full name cannot exceed 150 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="Enter your email"
+          [class.invalid]="registerForm.controls.email.invalid && (registerForm.controls.email.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.email.hasError('required') && (registerForm.controls.email.touched || isSubmitted)) {
+          <small class="field-error">Email is required.</small>
+        } @else if (registerForm.controls.email.hasError('email') && (registerForm.controls.email.touched || isSubmitted)) {
+          <small class="field-error">Please provide a valid email address.</small>
+        } @else if (registerForm.controls.email.hasError('maxlength') && (registerForm.controls.email.touched || isSubmitted)) {
+          <small class="field-error">Email cannot exceed 150 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="Minimum 8 characters"
+          [class.invalid]="registerForm.controls.password.invalid && (registerForm.controls.password.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.password.hasError('required') && (registerForm.controls.password.touched || isSubmitted)) {
+          <small class="field-error">Password is required.</small>
+        } @else if (registerForm.controls.password.hasError('minlength') && (registerForm.controls.password.touched || isSubmitted)) {
+          <small class="field-error">Password must be at least 8 characters.</small>
+        } @else if (registerForm.controls.password.hasError('maxlength') && (registerForm.controls.password.touched || isSubmitted)) {
+          <small class="field-error">Password cannot exceed 100 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input
+          type="tel"
+          formControlName="phoneNumber"
+          placeholder="01XXXXXXXXX or +8801XXXXXXXXX"
+          [class.invalid]="registerForm.controls.phoneNumber.invalid && (registerForm.controls.phoneNumber.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.phoneNumber.hasError('required') && (registerForm.controls.phoneNumber.touched || isSubmitted)) {
+          <small class="field-error">Phone number is required.</small>
+        } @else if (registerForm.controls.phoneNumber.hasError('pattern') && (registerForm.controls.phoneNumber.touched || isSubmitted)) {
+          <small class="field-error">Please provide a valid Bangladesh mobile number.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Employee ID</label>
+        <input
+          type="text"
+          formControlName="employeeId"
+          placeholder="Enter your employee ID"
+          [class.invalid]="registerForm.controls.employeeId.invalid && (registerForm.controls.employeeId.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.employeeId.hasError('required') && (registerForm.controls.employeeId.touched || isSubmitted)) {
+          <small class="field-error">Employee ID is required.</small>
+        } @else if (registerForm.controls.employeeId.hasError('maxlength') && (registerForm.controls.employeeId.touched || isSubmitted)) {
+          <small class="field-error">Employee ID cannot exceed 50 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Designation</label>
+        <input
+          type="text"
+          formControlName="designation"
+          placeholder="Enter your designation"
+          [class.invalid]="registerForm.controls.designation.invalid && (registerForm.controls.designation.touched || isSubmitted)"
+        >
+
+        @if (registerForm.controls.designation.hasError('required') && (registerForm.controls.designation.touched || isSubmitted)) {
+          <small class="field-error">Designation is required.</small>
+        } @else if (registerForm.controls.designation.hasError('maxlength') && (registerForm.controls.designation.touched || isSubmitted)) {
+          <small class="field-error">Designation cannot exceed 150 characters.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Division</label>
+        <select
+          formControlName="divisionId"
+          (change)="onDivisionChange()"
+          [class.invalid]="registerForm.controls.divisionId.invalid && (registerForm.controls.divisionId.touched || isSubmitted)"
+        >
+          <option [ngValue]="0">Select Division</option>
+
+          @for (division of divisions; track division.id) {
+            <option [ngValue]="division.id">
+              {{ division.divisionName }}
+            </option>
+          }
+        </select>
+
+        @if (registerForm.controls.divisionId.invalid && (registerForm.controls.divisionId.touched || isSubmitted)) {
+          <small class="field-error">Please select a division.</small>
+        }
+
+        @if (isLoadingDivisions) {
+          <small>Loading divisions...</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>District</label>
+        <select
+          formControlName="districtId"
+          [class.invalid]="registerForm.controls.districtId.invalid && (registerForm.controls.districtId.touched || isSubmitted)"
+        >
+          <option [ngValue]="0">Select District</option>
+
+          @for (district of districts; track district.id) {
+            <option [ngValue]="district.id">
+              {{ district.districtName }}
+            </option>
+          }
+        </select>
+
+        @if (registerForm.controls.districtId.invalid && (registerForm.controls.districtId.touched || isSubmitted)) {
+          <small class="field-error">Please select a district.</small>
+        }
+
+        @if (isLoadingDistricts) {
+          <small>Loading districts...</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label>Officer Type</label>
+        <select
+          formControlName="officerType"
+          [class.invalid]="registerForm.controls.officerType.invalid && (registerForm.controls.officerType.touched || isSubmitted)"
+        >
+          <option value="MAIN_OFFICER">Main Officer</option>
+          <option value="SUPPORTING_OFFICER">Supporting Officer</option>
+        </select>
+
+        @if (registerForm.controls.officerType.invalid && (registerForm.controls.officerType.touched || isSubmitted)) {
+          <small class="field-error">Officer type is required.</small>
+        }
+      </div>
+
+      @if (successMessage) {
+        <p class="success-message">{{ successMessage }}</p>
+      }
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="isLoadingDivisions || isLoadingDistricts || isRegistering"
+      >
+        {{ isRegistering ? 'Registering...' : 'Register' }}
+      </button>
+
+    </form>
+  </div>
+</div>

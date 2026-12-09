@@ -1,0 +1,56 @@
+
+<div class="verify-container">
+  <div class="verify-card">
+    <h2>Verify Your Email</h2>
+
+    <p class="description">
+      Enter the 6-digit OTP sent to your email address.
+    </p>
+
+    <form [formGroup]="otpForm" (ngSubmit)="onVerify()">
+
+      <div class="form-group">
+        <label for="otp">Email OTP</label>
+
+        <input
+          id="otp"
+          type="text"
+          formControlName="otp"
+          placeholder="Enter 6-digit OTP"
+          maxlength="6"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          [class.invalid]="otpForm.controls.otp.invalid && otpForm.controls.otp.touched"
+        >
+
+        @if (otpForm.controls.otp.hasError('required') && otpForm.controls.otp.touched) {
+          <small class="field-error">OTP is required.</small>
+        } @else if (otpForm.controls.otp.hasError('pattern') && otpForm.controls.otp.touched) {
+          <small class="field-error">Please enter a valid 6-digit OTP.</small>
+        }
+      </div>
+
+      @if (successMessage) {
+        <p class="success-message">{{ successMessage }}</p>
+      }
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      <button type="submit" [disabled]="isVerifying || isResending">
+        {{ isVerifying ? 'Verifying...' : 'Verify Email' }}
+      </button>
+
+      <button
+        type="button"
+        class="resend-button"
+        (click)="onResendOtp()"
+        [disabled]="isVerifying || isResending"
+      >
+        {{ isResending ? 'Sending...' : 'Resend OTP' }}
+      </button>
+
+    </form>
+  </div>
+</div>

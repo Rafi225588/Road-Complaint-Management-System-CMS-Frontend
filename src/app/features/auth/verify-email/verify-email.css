@@ -1,0 +1,131 @@
+
+.verify-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 20px;
+  background: #f3f6fa;
+}
+
+.verify-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.verify-card h2 {
+  margin: 0 0 10px;
+  color: #173b65;
+  font-size: 27px;
+  text-align: center;
+}
+
+.description {
+  margin-bottom: 28px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  color: #1e293b;
+  font-size: 18px;
+  letter-spacing: 5px;
+  text-align: center;
+}
+
+.form-group input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group input.invalid {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.field-error {
+  color: #dc2626;
+  font-size: 12px;
+}
+
+.success-message {
+  color: #15803d;
+  font-size: 14px;
+  text-align: center;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 14px;
+  text-align: center;
+}
+
+.verify-card button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #173b65, #2563eb);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.verify-card button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #123052, #1d4ed8);
+  transform: translateY(-2px);
+}
+
+.verify-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.verify-card button.resend-button {
+  background: #eaf0f8;
+  color: #173b65;
+  box-shadow: none;
+}
+
+.verify-card button.resend-button:hover:not(:disabled) {
+  background: #dbe7f5;
+}
+
+@media (max-width: 500px) {
+  .verify-card {
+    padding: 25px 20px;
+  }
+
+  .verify-card h2 {
+    font-size: 23px;
+  }
+}

@@ -1,0 +1,57 @@
+<div class="register-container">
+  <div class="register-card">
+    <h2>Admin Invitation</h2>
+    <p>Create your administrator account</p>
+
+    @if (!token) {
+      <p class="error-message">This invitation link is invalid. Please use the link from your invitation email.</p>
+      <p><a routerLink="/login">Go to login</a></p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" formControlName="fullName" placeholder="Enter your full name"
+                 [class.invalid]="showError('fullName')">
+          @if (showError('fullName')) {
+            <small class="field-error">Full name is required (maximum 150 characters).</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="text" formControlName="phoneNumber" placeholder="01XXXXXXXXX"
+                 [class.invalid]="showError('phoneNumber')">
+          @if (showError('phoneNumber')) {
+            <small class="field-error">Please provide a valid Bangladesh mobile number.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" formControlName="password" placeholder="At least 8 characters"
+                 [class.invalid]="showError('password')">
+          @if (showError('password')) {
+            <small class="field-error">Password must be between 8 and 100 characters.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" formControlName="confirmPassword" placeholder="Re-enter your password"
+                 [class.invalid]="showError('confirmPassword') || (form.hasError('passwordMismatch') && isSubmitted)">
+          @if (form.hasError('passwordMismatch') && (form.controls.confirmPassword.touched || isSubmitted)) {
+            <small class="field-error">Passwords do not match.</small>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <p class="error-message">{{ errorMessage }}</p>
+        }
+
+        <button type="submit" [disabled]="isSubmitting">
+          {{ isSubmitting ? 'Creating Account...' : 'Create Admin Account' }}
+        </button>
+      </form>
+    }
+  </div>
+</div>

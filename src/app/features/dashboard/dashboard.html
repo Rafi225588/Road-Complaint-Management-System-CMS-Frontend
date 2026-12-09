@@ -1,0 +1,2554 @@
+<div class="dashboard-container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h2>Road CMS</h2>
+      <p>Management System</p>
+    </div>
+
+    <nav class="sidebar-menu">
+      <button type="button" [class.active]="activeModule === 'dashboard'" (click)="selectModule('dashboard')">
+        Dashboard
+      </button>
+
+      @if (!isAdmin) {
+        <div class="sidebar-complaints-menu">
+          <button type="button" [class.active]="activeModule === 'complaints'" (click)="selectModule('complaints')">
+            Complaints
+          </button>
+
+          @if (activeModule === 'complaints') {
+            <div class="complaint-submenu">
+              @if (isSupportingOfficer) {
+                <button type="button" [class.active]="activeComplaintPage === 'forwarded'" (click)="selectComplaintPage('forwarded')">
+                  Forwarded Complaints
+                </button>
+                <button type="button" [class.active]="activeComplaintPage === 'returned'" (click)="selectComplaintPage('returned')">
+                  Returned Complaints
+                </button>
+              } @else {
+                <button type="button" [class.active]="activeComplaintPage === 'all'" (click)="selectComplaintPage('all')">All Complaints</button>
+                <button type="button" [class.active]="activeComplaintPage === 'new'" (click)="selectComplaintPage('new')">New Complaints</button>
+                <button type="button" [class.active]="activeComplaintPage === 'in-progress'" (click)="selectComplaintPage('in-progress')">In Progress</button>
+                <button type="button" [class.active]="activeComplaintPage === 'resolved'" (click)="selectComplaintPage('resolved')">Resolved</button>
+                <button type="button" [class.active]="activeComplaintPage === 'rejected'" (click)="selectComplaintPage('rejected')">Rejected</button>
+                <button type="button" [class.active]="activeComplaintPage === 'forwarded'" (click)="selectComplaintPage('forwarded')">Forwarded</button>
+                <button type="button" [class.active]="activeComplaintPage === 'returned'" (click)="selectComplaintPage('returned')">Returned</button>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (isMainOfficer) {
+        <button type="button" [class.active]="activeModule === 'supporting-officers'" (click)="selectModule('supporting-officers')">
+          Supporting Officers
+        </button>
+      }
+
+      @if (isSuperAdmin) {
+        <div class="sidebar-complaints-menu">
+          <button type="button" [class.active]="activeModule === 'complaints'" (click)="selectAdminComplaintPage('all')">
+            Complaints
+          </button>
+
+          @if (activeModule === 'complaints') {
+            <div class="complaint-submenu">
+              <button type="button" [class.active]="activeAdminComplaintPage === 'all'" (click)="selectAdminComplaintPage('all')">All Complaints</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'new'" (click)="selectAdminComplaintPage('new')">New Complaints</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'in-progress'" (click)="selectAdminComplaintPage('in-progress')">In Progress</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'resolved'" (click)="selectAdminComplaintPage('resolved')">Resolved</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'rejected'" (click)="selectAdminComplaintPage('rejected')">Rejected</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'forwarded'" (click)="selectAdminComplaintPage('forwarded')">Forwarded</button>
+              <button type="button" [class.active]="activeAdminComplaintPage === 'returned'" (click)="selectAdminComplaintPage('returned')">Returned</button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (isAdmin) {
+        <button type="button" [class.active]="activeModule === 'officer-management'" (click)="selectModule('officer-management')">
+          Officer Management
+        </button>
+      }
+
+      @if (isSuperAdmin) {
+        <button type="button" [class.active]="activeModule === 'admin-invitations'" (click)="selectModule('admin-invitations')">
+          Admin Invitations
+        </button>
+
+        <button type="button" [class.active]="activeModule === 'system-roles'" (click)="selectModule('system-roles')">
+          System Roles
+        </button>
+      }
+
+      <button type="button" [class.active]="activeModule === 'profile'" (click)="selectModule('profile')">
+        My Profile
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" (click)="logout()">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="content-header">
+      <h1>Road Complaint Management System</h1>
+
+      <div class="header-user-info">
+        <span class="header-user-name">{{ user?.fullName }}</span>
+
+        <span class="header-user-role">
+          @if (isMainOfficer) {
+            Main Officer
+          } @else if (isSupportingOfficer) {
+            Supporting Officer
+          } @else if (isSuperAdmin) {
+            Super Admin
+          } @else if (isAdmin) {
+            Admin
+          }
+        </span>
+      </div>
+    </header>
+
+    <section class="content-body">
+      @if (isComplaintDetailsOpen) {
+        <div class="complaint-details-page">
+          <div class="complaint-details-page-header">
+            <div class="details-page-title">
+              <h2>Complaint Details</h2>
+            </div>
+
+            <button type="button" class="details-back-button" (click)="closeComplaintDetails()">
+              <span>←</span>
+              Back to Complaints
+            </button>
+          </div>
+
+          @if (loadingComplaintDetails) {
+            <div class="details-loading">
+              <p>Loading complaint details...</p>
+            </div>
+          }
+
+          @if (complaintDetailsError) {
+            <p class="error-message">{{ complaintDetailsError }}</p>
+          }
+
+          @if (selectedComplaint; as complaint) {
+            <div class="details-overview">
+              <div>
+                <span class="details-label">TRACKING NUMBER</span>
+                <h3>{{ complaint.trackingNumber }}</h3>
+              </div>
+
+              <span
+                class="status-badge details-status-badge"
+                [ngClass]="{
+                  'status-new': complaint.statusCode === 'NEW',
+                  'status-in-progress': complaint.statusCode === 'IN_PROGRESS',
+                  'status-resolved': complaint.statusCode === 'RESOLVED',
+                  'status-rejected': complaint.statusCode === 'REJECTED'
+                }">
+                {{ complaint.statusName || 'Unknown Status' }}
+              </span>
+            </div>
+
+            <div class="complaint-details-columns">
+              <div class="details-column">
+                <section class="details-section">
+                  <h3 class="details-section-title">Complaint & Contact Information</h3>
+
+                  <div class="details-grid">
+                    <div class="details-item">
+                      <span class="details-label">Complaint Title</span>
+                      <p>{{ complaint.title || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Problem Type</span>
+                      <p>{{ complaint.problemTypeName || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Complaint ID</span>
+                      <p>{{ complaint.id }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Phone Number</span>
+                      <p>{{ complaint.phoneNumber || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">User ID</span>
+                      <p>{{ complaint.userId ?? 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item details-full-width description-item">
+                      <span class="details-label">Description</span>
+
+                      @if (complaint.description && complaint.description.length > 150) {
+                        <details class="description-expand">
+                          <summary>Show Full Description</summary>
+                          <p class="details-description-full">{{ complaint.description }}</p>
+                        </details>
+
+                        <p class="details-description-preview">
+                          {{ complaint.description }}
+                        </p>
+                      } @else {
+                        <p class="details-description-preview">
+                          {{ complaint.description || 'N/A' }}
+                        </p>
+                      }
+                    </div>
+                  </div>
+                </section>
+
+                <section class="details-section">
+                  <h3 class="details-section-title">Citizen's Photos & Files</h3>
+
+                  @if (loadingAttachments) {
+                    <p class="table-message">Loading attachments...</p>
+                  } @else if (attachmentsError) {
+                    <p class="error-message">{{ attachmentsError }}</p>
+                    <button type="button" class="attachment-retry" (click)="loadComplaintAttachments(complaint.id)">Retry</button>
+                  } @else if (complaintAttachments.length === 0) {
+                    <p class="table-message">The citizen did not attach any photos or files.</p>
+                  } @else {
+                    <div class="attachment-grid">
+                      @for (attachment of complaintAttachments; track attachment.id) {
+                        <figure class="attachment-card">
+                          <button
+                            type="button"
+                            class="attachment-preview"
+                            [attr.aria-label]="'Open ' + attachment.fileName"
+                            [disabled]="!attachment.objectUrl"
+                            (click)="openAttachment(attachment)">
+                            @if (attachment.isImage && attachment.objectUrl) {
+                              <img [src]="attachment.objectUrl" [alt]="attachment.fileName">
+                            } @else if (attachment.loadingFile) {
+                              <span class="attachment-placeholder">Loading...</span>
+                            } @else if (attachment.fileError) {
+                              <span class="attachment-placeholder attachment-placeholder-error">File not available</span>
+                            } @else {
+                              <span class="attachment-placeholder">{{ attachment.fileType === 'application/pdf' ? 'PDF' : 'File' }}</span>
+                            }
+                          </button>
+
+                          <figcaption>
+                            <span class="attachment-name" [title]="attachment.fileName">{{ attachment.fileName }}</span>
+                            <span class="attachment-meta">
+                              {{ formatFileSize(attachment.fileSize) }} · {{ attachment.uploadedAt | date:'medium' }}
+                            </span>
+                            <button
+                              type="button"
+                              class="attachment-download"
+                              [disabled]="!attachment.objectUrl"
+                              (click)="downloadAttachment(attachment)">
+                              Download
+                            </button>
+                          </figcaption>
+                        </figure>
+                      }
+                    </div>
+                  }
+                </section>
+
+                @if (loadingReopenHistory || reopenHistoryError || reopenHistory.length > 0) {
+                  <section class="details-section">
+                    <h3 class="details-section-title">Reopened by Citizen</h3>
+
+                    @if (loadingReopenHistory) {
+                      <p class="table-message">Loading reopen history...</p>
+                    } @else if (reopenHistoryError) {
+                      <p class="error-message">{{ reopenHistoryError }}</p>
+                    } @else {
+                      <ol class="reopen-history-list">
+                        @for (reopen of reopenHistory; track reopen.id) {
+                          <li class="reopen-history-item">
+                            <div class="reopen-history-header">
+                              <span class="reopen-number">Reopen #{{ reopen.reopenNumber }}</span>
+                              <span class="reopen-date">{{ reopen.reopenedAt | date:'medium' }}</span>
+                            </div>
+                            <p class="reopen-reason">{{ reopen.reason }}</p>
+                          </li>
+                        }
+                      </ol>
+                    }
+                  </section>
+                }
+
+                @if (!isSupportingOfficer) {
+                  <section class="details-section">
+                    <h3 class="details-section-title">Complaint Timeline</h3>
+
+                    <div class="details-grid">
+                      <div class="details-item">
+                        <span class="details-label">Submitted At</span>
+                        <p>{{ complaint.submittedAt | date:'medium' }}</p>
+                      </div>
+
+                      <div class="details-item">
+                        <span class="details-label">Resolved At</span>
+                        <p>
+                          {{ complaint.resolvedAt
+                          ? (complaint.resolvedAt | date:'medium')
+                          : 'Not resolved yet' }}
+                        </p>
+                      </div>
+
+                      <div class="details-item">
+                        <span class="details-label">Created At</span>
+                        <p>{{ complaint.createdAt | date:'medium' }}</p>
+                      </div>
+
+                      <div class="details-item">
+                        <span class="details-label">Last Updated</span>
+                        <p>{{ complaint.updatedAt | date:'medium' }}</p>
+                      </div>
+                    </div>
+                  </section>
+                }
+              </div>
+
+              <div class="details-column">
+                <section class="details-section">
+                  <h3 class="details-section-title">Road & Location</h3>
+
+                  <div class="details-grid">
+                    <div class="details-item">
+                      <span class="details-label">Road Name</span>
+                      <p>{{ complaint.roadName || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Road Location</span>
+                      <p>{{ complaint.roadLocation || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Division</span>
+                      <p>{{ complaint.divisionName || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">District</span>
+                      <p>{{ complaint.districtName || 'N/A' }}</p>
+                    </div>
+
+                    <div class="details-item">
+                      <span class="details-label">Upazila</span>
+                      <p>{{ complaint.upazilaName || 'N/A' }}</p>
+                    </div>
+                  </div>
+                </section>
+
+                @if (isSupportingOfficer) {
+                  <section class="details-section">
+                    <h3 class="details-section-title">Forward Information</h3>
+
+                    @if (loadingAssignmentHistory) {
+                      <p class="history-message">Loading forward information...</p>
+                    }
+
+                    @if (assignmentHistoryError) {
+                      <p class="error-message">{{ assignmentHistoryError }}</p>
+                    }
+
+                    @if (!loadingAssignmentHistory && !assignmentHistoryError) {
+                      @if (latestForwardHistory; as forward) {
+                        <div class="details-grid">
+                          <div class="details-item">
+                            <span class="details-label">Forwarded By</span>
+                            <p>{{ forward.performedByName || forward.fromOfficerName || 'N/A' }}</p>
+                          </div>
+
+                          <div class="details-item">
+                            <span class="details-label">Forwarded Date</span>
+                            <p>{{ forward.actionAt | date:'medium' }}</p>
+                          </div>
+
+                          <div class="details-item details-full-width">
+                            <span class="details-label">Forward Remarks</span>
+                            <p>{{ forward.remarks || 'No remarks provided.' }}</p>
+                          </div>
+                        </div>
+                      } @else {
+                        <p class="history-message">No forward information found.</p>
+                      }
+                    }
+
+                    @if (complaint.assignmentStatus === 'FORWARDED') {
+                      <div class="table-actions">
+                        <button
+                          type="button"
+                          class="return-action-button"
+                          [disabled]="submittingAction"
+                          (click)="openActionModal('RETURN', complaint)">
+                          Return to Main Officer
+                        </button>
+                      </div>
+                    }
+                  </section>
+                } @else {
+                  <section class="details-section current-assignment-section">
+                    <h3 class="details-section-title">Current Assignment</h3>
+
+                    @if (loadingCurrentAssignment) {
+                      <p class="history-message">Loading assignment information...</p>
+                    }
+
+                    @if (currentAssignmentError) {
+                      <p class="error-message">{{ currentAssignmentError }}</p>
+                    }
+
+                    @if (!loadingCurrentAssignment && !currentAssignmentError) {
+                      <div class="details-grid">
+                        <div class="details-item">
+                          <span class="details-label">Initially Assigned To</span>
+                          <p>{{ initialAssignmentHistory?.toOfficerName || 'Not assigned yet' }}</p>
+                        </div>
+
+                        <div class="details-item">
+                          <span class="details-label">Initially Assigned At</span>
+                          <p>
+                            {{ initialAssignmentHistory
+                            ? (initialAssignmentHistory.actionAt | date:'medium')
+                            : 'Not assigned yet' }}
+                          </p>
+                        </div>
+
+                        <div class="details-item">
+                          <span class="details-label">Currently Assigned To</span>
+                          <p>{{ currentAssignment?.assignedToName || 'Not assigned yet' }}</p>
+                        </div>
+
+                        <div class="details-item">
+                          <span class="details-label">Assignment Status</span>
+                          <p>
+                            <span class="assignment-status-badge">
+                              {{ currentAssignment?.status || 'N/A' }}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                    }
+                  </section>
+                }
+              </div>
+            </div>
+
+            @if (!isSupportingOfficer) {
+              <div class="complaint-history-grid">
+                <section class="details-section assignment-activity-section">
+                  <h3 class="details-section-title">Assignment Activity</h3>
+
+                  @if (loadingAssignmentHistory) {
+                    <p class="history-message">Loading assignment history...</p>
+                  }
+
+                  @if (assignmentHistoryError) {
+                    <p class="error-message">{{ assignmentHistoryError }}</p>
+                  }
+
+                  @if (
+                    !loadingAssignmentHistory &&
+                    !assignmentHistoryError &&
+                    meaningfulAssignmentHistory.length === 0
+                    ) {
+                    <p class="history-message">No assignment activity found.</p>
+                  }
+
+                  @if (
+                    !loadingAssignmentHistory &&
+                    !assignmentHistoryError &&
+                    meaningfulAssignmentHistory.length > 0
+                    ) {
+                    <div class="assignment-history-list">
+                      @for (history of displayedAssignmentHistory; track history.id) {
+                        <article class="assignment-history-card">
+                          <div class="assignment-history-header">
+                            <span
+                              class="assignment-history-status"
+                              [ngClass]="{
+                                'history-forwarded': history.newStatus === 'FORWARDED',
+                                'history-returned': history.newStatus === 'RETURNED'
+                              }">
+                              {{ history.newStatus }}
+                            </span>
+
+                            <span class="assignment-history-date">
+                              {{ history.actionAt | date:'medium' }}
+                            </span>
+                          </div>
+
+                          <div class="assignment-history-details">
+                            <div class="details-item">
+                              <span class="details-label">From Officer</span>
+                              <p>{{ history.fromOfficerName || 'N/A' }}</p>
+                            </div>
+
+                            <div class="details-item">
+                              <span class="details-label">To Officer</span>
+                              <p>{{ history.toOfficerName || 'N/A' }}</p>
+                            </div>
+                          </div>
+
+                          <div class="assignment-history-remarks">
+                            <span class="details-label">Remarks</span>
+                            <p>{{ history.remarks || 'No remarks provided.' }}</p>
+                          </div>
+                        </article>
+                      }
+                    </div>
+
+                    @if (meaningfulAssignmentHistory.length > 2) {
+                      <button
+                        type="button"
+                        class="history-toggle-button"
+                        (click)="showAllAssignmentHistory = !showAllAssignmentHistory">
+                        {{ showAllAssignmentHistory ? 'Show Less' : 'Show All History' }}
+                      </button>
+                    }
+                  }
+                </section>
+
+                <section class="details-section status-history-section">
+                  <h3 class="details-section-title">Complaint Status History</h3>
+
+                  @if (loadingStatusHistory) {
+                    <p class="history-message">Loading status history...</p>
+                  }
+
+                  @if (statusHistoryError) {
+                    <p class="error-message">{{ statusHistoryError }}</p>
+                  }
+
+                  @if (
+                    !loadingStatusHistory &&
+                    !statusHistoryError &&
+                    statusHistory.length === 0
+                    ) {
+                    <p class="history-message">No status history found.</p>
+                  }
+
+                  @if (
+                    !loadingStatusHistory &&
+                    !statusHistoryError &&
+                    statusHistory.length > 0
+                    ) {
+                    <div class="assignment-history-list">
+                      @for (history of displayedStatusHistory; track history.id) {
+                        <article class="assignment-history-card">
+                          <div class="assignment-history-header">
+                            <span
+                              class="assignment-history-status"
+                              [ngClass]="{
+                                'history-forwarded': history.newStatus === 'RESOLVED',
+                                'history-returned': history.newStatus === 'REJECTED'
+                              }">
+                              {{ history.previousStatus || 'INITIAL' }}
+                              →
+                              {{ history.newStatus }}
+                            </span>
+
+                            <span class="assignment-history-date">
+                              {{ history.changedAt | date:'medium' }}
+                            </span>
+                          </div>
+
+                          <div class="assignment-history-details">
+                            <div class="details-item">
+                              <span class="details-label">Changed By</span>
+                              <p>{{ history.changedBy || 'N/A' }}</p>
+                            </div>
+
+                            <div class="details-item">
+                              <span class="details-label">Previous Status</span>
+                              <p>{{ history.previousStatus || 'Initial Status' }}</p>
+                            </div>
+
+                            <div class="details-item">
+                              <span class="details-label">New Status</span>
+                              <p>{{ history.newStatus }}</p>
+                            </div>
+                          </div>
+
+                          <div class="assignment-history-remarks">
+                            <span class="details-label">Remarks</span>
+                            <p>{{ history.remarks || 'No remarks provided.' }}</p>
+                          </div>
+                        </article>
+                      }
+                    </div>
+
+                    @if (statusHistory.length > 2) {
+                      <button
+                        type="button"
+                        class="history-toggle-button"
+                        (click)="showAllStatusHistory = !showAllStatusHistory">
+                        {{ showAllStatusHistory ? 'Show Less' : 'Show All History' }}
+                      </button>
+                    }
+                  }
+                </section>
+              </div>
+            }
+          }
+        </div>
+      } @else {
+        @if (activeModule === 'dashboard') {
+          <div class="dashboard-section">
+
+            <div class="dashboard-summary">
+              @if (loadingSummary()) {
+                <p>Loading dashboard summary...</p>
+              }
+
+              @if (summaryError) {
+                <p class="error-message">{{ summaryError }}</p>
+                <button
+                  type="button"
+                  (click)="loadComplaintSummary()"
+                  [disabled]="loadingSummary()">
+                  Retry
+                </button>
+              }
+
+              @if (complaintSummary; as summary) {
+                <div class="summary-cards">
+                  @for (card of complaintSummaryCards(summary); track card.page) {
+                    @if (canOpenComplaintsFromSummary) {
+                      <button
+                        type="button"
+                        class="summary-card clickable-summary-card"
+                        [ngClass]="card.cardClass"
+                        [attr.aria-label]="'Show ' + card.label"
+                        (click)="openComplaintsFromSummary(card.page)">
+                        <h3>{{ card.label }}</h3>
+                        <p>{{ card.value }}</p>
+                      </button>
+                    } @else {
+                      <div class="summary-card" [ngClass]="card.cardClass">
+                        <h3>{{ card.label }}</h3>
+                        <p>{{ card.value }}</p>
+                      </div>
+                    }
+                  }
+                </div>
+              }
+            </div>
+
+            @if (isSuperAdmin) {
+              <div class="dashboard-summary">
+                <h2 class="dashboard-subheading">Officers</h2>
+
+                @if (loadingOfficerStats()) {
+                  <p>Loading officer statistics...</p>
+                }
+
+                @if (officerStatsError) {
+                  <p class="error-message">{{ officerStatsError }}</p>
+                  <button type="button" (click)="loadOfficerStatistics()" [disabled]="loadingOfficerStats()">
+                    Retry
+                  </button>
+                }
+
+                @if (officerStats.length > 0) {
+                  <div class="summary-cards officer-summary-cards">
+                    @for (stat of officerStats; track stat.label) {
+                      <button
+                        type="button"
+                        class="summary-card clickable-summary-card"
+                        [ngClass]="stat.cardClass"
+                        [attr.aria-label]="'Show ' + stat.label"
+                        (click)="openOfficersFromSummary(stat.filter)">
+                        <h3>{{ stat.label }}</h3>
+                        <p>{{ stat.value }}</p>
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="recent-complaints">
+              <h2>Recent Complaints</h2>
+
+              @if (loadingRecentComplaints()) {
+                <p>Loading recent complaints...</p>
+              }
+
+              @if (recentComplaintsError) {
+                <p class="error-message">{{ recentComplaintsError }}</p>
+                <button
+                  type="button"
+                  (click)="loadRecentComplaints(recentCurrentPage)"
+                  [disabled]="loadingRecentComplaints()">
+                  Retry
+                </button>
+              }
+
+              @if (
+                !loadingRecentComplaints() &&
+                !recentComplaintsError &&
+                recentComplaints.length === 0
+                ) {
+                <p class="table-message">No recent complaints found.</p>
+              }
+
+              @if (recentComplaints.length > 0) {
+                <div class="complaint-table-wrapper">
+                  <table class="complaint-table">
+                    <thead>
+                    <tr>
+                      <th>Tracking Number</th>
+                      <th>Complaint Title</th>
+                      <th>Problem Type</th>
+                      <th>Status</th>
+                      <th>Submitted Date</th>
+                      <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                      @for (complaint of recentComplaints; track complaint.id) {
+                        <tr>
+                          <td class="tracking-number-cell">
+                            {{ complaint.trackingNumber }}
+                          </td>
+
+                          <td>{{ complaint.title || 'N/A' }}</td>
+
+                          <td>{{ complaint.problemTypeName || 'N/A' }}</td>
+
+                          <td>
+                            <span
+                              class="status-badge"
+                              [ngClass]="{
+                                'status-new': complaint.statusCode === 'NEW',
+                                'status-in-progress': complaint.statusCode === 'IN_PROGRESS',
+                                'status-resolved': complaint.statusCode === 'RESOLVED',
+                                'status-rejected': complaint.statusCode === 'REJECTED'
+                              }">
+                              {{ complaint.statusName || 'Unknown Status' }}
+                            </span>
+                          </td>
+
+                          <td>{{ complaint.submittedAt | date:'dd MMM yyyy' }}</td>
+
+                          <td>
+                            <button
+                              type="button"
+                              class="view-details-button"
+                              (click)="selectModule('complaints'); viewComplaintDetails(complaint.id)">
+                              View Details
+                            </button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                @if (recentTotalElements > 0) {
+                  <div class="complaint-pagination">
+                    <p>
+                      Showing {{ recentStartIndex }}–{{ recentEndIndex }}
+                      of {{ recentTotalElements }}
+                    </p>
+
+                    <div class="pagination-buttons">
+                      <button
+                        type="button"
+                        (click)="previousRecentPage()"
+                        [disabled]="recentCurrentPage === 0 || loadingRecentComplaints()">
+                        Previous
+                      </button>
+
+                      <span>
+                        Page {{ recentCurrentPage + 1 }} of {{ recentTotalPages }}
+                      </span>
+
+                      <button
+                        type="button"
+                        (click)="nextRecentPage()"
+                        [disabled]="recentCurrentPage >= recentTotalPages - 1 || loadingRecentComplaints()">
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+
+          </div>
+        }
+
+        @if (activeModule === 'profile') {
+          <div class="profile-section">
+            <h2>My Profile</h2>
+
+            @if (loadingProfile) {
+              <div class="details-loading">
+                <p>Loading your profile...</p>
+              </div>
+            }
+
+            @if (profileError) {
+              <p class="error-message">{{ profileError }}</p>
+            }
+
+            @if (profile; as myProfile) {
+              <div class="details-overview">
+                <div>
+                  <span class="details-label">ACCOUNT HOLDER</span>
+                  <h3>{{ myProfile.fullName }}</h3>
+                  <p>{{ myProfile.email }}</p>
+                </div>
+
+                <span
+                  class="status-badge"
+                  [ngClass]="myProfile.active ? 'status-resolved' : 'status-rejected'">
+                  {{ myProfile.active ? 'Active' : 'Inactive' }}
+                </span>
+              </div>
+
+              <div class="details-section">
+                <h3 class="details-section-title">Account Information</h3>
+
+                <div class="details-grid">
+                  <div class="details-item">
+                    <span class="details-label">Phone Number</span>
+                    <p>{{ myProfile.phoneNumber || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Employee ID</span>
+                    <p>{{ myProfile.employeeId || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Designation</span>
+                    <p>{{ myProfile.designation || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">System Role</span>
+                    <p>{{ myProfile.roleName || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Officer Type</span>
+                    <p>{{ myProfile.officerType || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Assigned District</span>
+                    <p>{{ myProfile.requestedDistrictName || 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Email Verification</span>
+                    <p>{{ myProfile.emailVerified ? 'Verified' : 'Not Verified' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Last Login</span>
+                    <p>{{ myProfile.lastLoginAt ? (myProfile.lastLoginAt | date:'medium') : 'N/A' }}</p>
+                  </div>
+
+                  <div class="details-item">
+                    <span class="details-label">Member Since</span>
+                    <p>{{ myProfile.createdAt ? (myProfile.createdAt | date:'medium') : 'N/A' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-forms">
+                <div class="details-section">
+                  <h3 class="details-section-title">Edit Profile</h3>
+
+                  <form class="profile-form" (ngSubmit)="updateMyProfile()">
+                    <label for="profile-full-name">Full Name</label>
+                    <input
+                      id="profile-full-name"
+                      name="profileFullName"
+                      type="text"
+                      maxlength="150"
+                      autocomplete="name"
+                      placeholder="Enter your full name"
+                      [(ngModel)]="profileFullName" />
+
+                    <label for="profile-phone-number">Phone Number</label>
+                    <input
+                      id="profile-phone-number"
+                      name="profilePhoneNumber"
+                      type="tel"
+                      maxlength="20"
+                      autocomplete="tel"
+                      placeholder="01XXXXXXXXX"
+                      [(ngModel)]="profilePhoneNumber" />
+
+                    @if (profileFormError) {
+                      <p class="error-message">{{ profileFormError }}</p>
+                    }
+
+                    @if (profileSuccess) {
+                      <p class="success-message">{{ profileSuccess }}</p>
+                    }
+
+                    <div class="profile-form-actions">
+                      <button
+                        type="submit"
+                        class="modal-confirm-button"
+                        [disabled]="savingProfile || emailChangeCompleted">
+                        {{ savingProfile ? 'Saving...' : 'Save Changes' }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="details-section">
+                  <h3 class="details-section-title">Change Password</h3>
+
+                  <form class="profile-form" (ngSubmit)="changePassword()">
+                    <label for="profile-current-password">Current Password</label>
+                    <input
+                      id="profile-current-password"
+                      name="currentPassword"
+                      type="password"
+                      maxlength="100"
+                      autocomplete="current-password"
+                      placeholder="Enter your current password"
+                      [(ngModel)]="currentPassword" />
+
+                    <label for="profile-new-password">New Password</label>
+                    <input
+                      id="profile-new-password"
+                      name="newPassword"
+                      type="password"
+                      maxlength="100"
+                      autocomplete="new-password"
+                      placeholder="At least 8 characters"
+                      [(ngModel)]="newPassword" />
+
+                    <label for="profile-confirm-password">Confirm New Password</label>
+                    <input
+                      id="profile-confirm-password"
+                      name="confirmNewPassword"
+                      type="password"
+                      maxlength="100"
+                      autocomplete="new-password"
+                      placeholder="Re-enter your new password"
+                      [(ngModel)]="confirmNewPassword" />
+
+                    @if (passwordError) {
+                      <p class="error-message">{{ passwordError }}</p>
+                    }
+
+                    @if (passwordSuccess) {
+                      <p class="success-message">{{ passwordSuccess }}</p>
+                    }
+
+                    <div class="profile-form-actions">
+                      <button
+                        type="submit"
+                        class="modal-confirm-button"
+                        [disabled]="changingPassword || emailChangeCompleted">
+                        {{ changingPassword ? 'Updating...' : 'Change Password' }}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="details-section">
+                  <h3 class="details-section-title">Change Email</h3>
+
+                  @if (!pendingNewEmail) {
+                    <form class="profile-form" (ngSubmit)="requestEmailChange()">
+                      <p class="profile-form-hint">
+                        A verification code will be sent to your new email address.
+                      </p>
+
+                      <label for="profile-new-email">New Email Address</label>
+                      <input
+                        id="profile-new-email"
+                        name="newEmail"
+                        type="email"
+                        maxlength="150"
+                        autocomplete="email"
+                        placeholder="Enter your new email"
+                        [(ngModel)]="newEmail" />
+
+                      @if (emailChangeError) {
+                        <p class="error-message">{{ emailChangeError }}</p>
+                      }
+
+                      <div class="profile-form-actions">
+                        <button
+                          type="submit"
+                          class="modal-confirm-button"
+                          [disabled]="requestingEmailChange || emailChangeCompleted">
+                          {{ requestingEmailChange ? 'Sending...' : 'Send Verification Code' }}
+                        </button>
+                      </div>
+                    </form>
+                  } @else {
+                    <form class="profile-form" (ngSubmit)="verifyEmailChange()">
+                      <p class="profile-form-hint">
+                        Enter the 6-digit code sent to <strong>{{ pendingNewEmail }}</strong>.
+                      </p>
+
+                      <label for="profile-email-otp">Verification Code</label>
+                      <input
+                        id="profile-email-otp"
+                        name="emailChangeOtp"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="6"
+                        autocomplete="one-time-code"
+                        placeholder="Enter 6-digit code"
+                        [(ngModel)]="emailChangeOtp" />
+
+                      @if (emailChangeError) {
+                        <p class="error-message">{{ emailChangeError }}</p>
+                      }
+
+                      @if (emailChangeSuccess) {
+                        <p class="success-message">{{ emailChangeSuccess }}</p>
+                      }
+
+                      <div class="profile-form-actions">
+                        <button
+                          type="button"
+                          class="modal-cancel-button"
+                          [disabled]="requestingEmailChange || verifyingEmailChange || emailChangeCompleted"
+                          (click)="cancelEmailChange()">
+                          Cancel
+                        </button>
+
+                        <button
+                          type="button"
+                          class="modal-cancel-button"
+                          [disabled]="requestingEmailChange || verifyingEmailChange || emailChangeCompleted"
+                          (click)="resendEmailChangeOtp()">
+                          {{ requestingEmailChange ? 'Sending...' : 'Resend Code' }}
+                        </button>
+
+                        <button
+                          type="submit"
+                          class="modal-confirm-button"
+                          [disabled]="requestingEmailChange || verifyingEmailChange || emailChangeCompleted">
+                          {{ verifyingEmailChange ? 'Verifying...' : 'Verify & Change Email' }}
+                        </button>
+                      </div>
+                    </form>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeModule === 'complaints' && !isAdmin) {
+          <div class="complaints-section">
+            <div class="complaints-heading">
+              <h2>Complaints</h2>
+              <span>
+                @if (isSupportingOfficer) {
+                  @if (activeComplaintPage === 'forwarded') {
+                    View complaints forwarded to you by the Main Officer.
+                  } @else {
+                    View complaints you returned to the Main Officer.
+                  }
+                } @else {
+                  View and manage complaints from your district.
+                }
+              </span>
+            </div>
+
+            <div class="complaint-tools">
+              <div class="complaint-search">
+                <h3>Search Complaint</h3>
+                <div class="complaint-search-controls">
+                  <input
+                    type="text"
+                    placeholder="Enter Tracking Number"
+                    [(ngModel)]="trackingNumber"
+                    (ngModelChange)="resetSupportingPagination()"
+                    (keyup.enter)="searchComplaintByTrackingNumber()">
+
+                  <button
+                    type="button"
+                    (click)="searchComplaintByTrackingNumber()"
+                    [disabled]="searchingComplaint">
+                    {{ searchingComplaint ? 'Searching...' : 'Search' }}
+                  </button>
+
+                  <button type="button" (click)="clearComplaintSearch()">Clear</button>
+                </div>
+
+                @if (searchError) {
+                  <p class="error-message">{{ searchError }}</p>
+                }
+              </div>
+
+              <div class="complaint-date-filter">
+                <h3>Filter by Date</h3>
+                <div class="date-filter-controls">
+                  <label class="date-input-group">
+                    <span>From Date</span>
+                    <input type="date" [(ngModel)]="fromDate" aria-label="From Date">
+                  </label>
+
+                  <label class="date-input-group">
+                    <span>To Date</span>
+                    <input type="date" [(ngModel)]="toDate" aria-label="To Date">
+                  </label>
+
+                  <button type="button" (click)="applyDateFilter()">Apply</button>
+                  <button type="button" (click)="clearDateFilter()">Clear</button>
+                </div>
+
+                @if (dateFilterError) {
+                  <p class="error-message">{{ dateFilterError }}</p>
+                }
+              </div>
+            </div>
+
+            @if (isSupportingOfficer) {
+              <div class="supporting-complaints-container">
+                @if (activeComplaintPage === 'forwarded') {
+                  <section class="forwarded-complaints-section">
+                    <div class="complaint-table-header">
+                      <div>
+                        <h3>Forwarded Complaints</h3>
+                        <p>Total: {{ filteredForwardedAssignments.length }}</p>
+                      </div>
+                    </div>
+
+                    @if (loadingAssignments()) {
+                      <p class="table-message">Loading forwarded complaints...</p>
+                    }
+
+                    @if (assignmentsError) {
+                      <p class="error-message">{{ assignmentsError }}</p>
+                      <button
+                        type="button"
+                        (click)="loadMyAssignments()"
+                        [disabled]="loadingAssignments()">
+                        Retry
+                      </button>
+                    }
+
+                    @if (!loadingAssignments() && !assignmentsError) {
+                      @if (filteredForwardedAssignments.length > 0) {
+                        <div class="complaint-table-wrapper">
+                          <table class="complaint-table">
+                            <thead>
+                            <tr>
+                              <th>Tracking Number</th>
+                              <th>Assignment Status</th>
+                              <th>Assigned At</th>
+                              <th>Last Updated</th>
+                              <th>Action</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                              @for (assignment of paginatedForwardedAssignments; track assignment.assignmentId) {
+                                <tr>
+                                  <td class="tracking-number-cell">{{ assignment.trackingNumber }}</td>
+                                  <td>
+                                    <span class="assignment-status-badge">{{ assignment.status }}</span>
+                                  </td>
+                                  <td>{{ assignment.assignedAt | date:'medium' }}</td>
+                                  <td>{{ assignment.updatedAt | date:'medium' }}</td>
+                                  <td>
+                                    <div class="table-actions">
+                                      <button
+                                        type="button"
+                                        class="view-details-button"
+                                        (click)="viewComplaintDetails(assignment.complaintId)">
+                                        View Details
+                                      </button>
+
+                                      <button
+                                        type="button"
+                                        class="return-action-button"
+                                        [disabled]="loadingActionComplaint"
+                                        (click)="openReturnActionModal(assignment.complaintId)">
+                                        Return
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div class="complaint-pagination">
+                          <p>
+                            Showing {{ forwardedStartIndex }}–{{ forwardedEndIndex }}
+                            of {{ filteredForwardedAssignments.length }}
+                          </p>
+
+                          <div class="pagination-buttons">
+                            <button
+                              type="button"
+                              (click)="previousForwardedPage()"
+                              [disabled]="forwardedCurrentPage === 0">
+                              Previous
+                            </button>
+
+                            <span>
+                              Page {{ forwardedCurrentPage + 1 }} of {{ forwardedTotalPages }}
+                            </span>
+
+                            <button
+                              type="button"
+                              (click)="nextForwardedPage()"
+                              [disabled]="forwardedCurrentPage >= forwardedTotalPages - 1">
+                              Next
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        <p class="table-message">No forwarded complaints found.</p>
+                      }
+                    }
+                  </section>
+                } @else if (activeComplaintPage === 'returned') {
+                  <section class="returned-complaints-section">
+                    <div class="complaint-table-header">
+                      <div>
+                        <h3>Returned Complaints</h3>
+                        <p>Total: {{ filteredReturnedAssignments.length }}</p>
+                      </div>
+                    </div>
+
+                    @if (loadingReturnedAssignments()) {
+                      <p class="table-message">Loading returned complaints...</p>
+                    }
+
+                    @if (returnedAssignmentsError) {
+                      <p class="error-message">{{ returnedAssignmentsError }}</p>
+                      <button
+                        type="button"
+                        (click)="loadMyReturnedComplaints()"
+                        [disabled]="loadingReturnedAssignments()">
+                        Retry
+                      </button>
+                    }
+
+                    @if (!loadingReturnedAssignments() && !returnedAssignmentsError) {
+                      @if (filteredReturnedAssignments.length > 0) {
+                        <div class="complaint-table-wrapper">
+                          <table class="complaint-table">
+                            <thead>
+                            <tr>
+                              <th>Tracking Number</th>
+                              <th>Assignment Status</th>
+                              <th>Last Updated</th>
+                              <th>Action</th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                              @for (assignment of paginatedReturnedAssignments; track assignment.assignmentId) {
+                                <tr>
+                                  <td class="tracking-number-cell">{{ assignment.trackingNumber }}</td>
+                                  <td>
+                                    <span class="assignment-status-badge">{{ assignment.status }}</span>
+                                  </td>
+                                  <td>{{ assignment.updatedAt | date:'medium' }}</td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      class="view-details-button"
+                                      (click)="viewComplaintDetails(assignment.complaintId)">
+                                      View Details
+                                    </button>
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+
+                        <div class="complaint-pagination">
+                          <p>
+                            Showing {{ returnedStartIndex }}–{{ returnedEndIndex }}
+                            of {{ filteredReturnedAssignments.length }}
+                          </p>
+
+                          <div class="pagination-buttons">
+                            <button
+                              type="button"
+                              (click)="previousReturnedPage()"
+                              [disabled]="returnedCurrentPage === 0">
+                              Previous
+                            </button>
+
+                            <span>
+                              Page {{ returnedCurrentPage + 1 }} of {{ returnedTotalPages }}
+                            </span>
+
+                            <button
+                              type="button"
+                              (click)="nextReturnedPage()"
+                              [disabled]="returnedCurrentPage >= returnedTotalPages - 1">
+                              Next
+                            </button>
+                          </div>
+                        </div>
+                      } @else {
+                        <p class="table-message">No returned complaints found.</p>
+                      }
+                    }
+                  </section>
+                }
+              </div>
+            } @else {
+              <div class="complaint-table-container">
+                <div class="complaint-table-header">
+                  <div>
+                    <h3>
+                      @switch (activeComplaintPage) {
+                        @case ('all') { All Complaints }
+                        @case ('new') { New Complaints }
+                        @case ('in-progress') { In Progress Complaints }
+                        @case ('resolved') { Resolved Complaints }
+                        @case ('rejected') { Rejected Complaints }
+                        @case ('forwarded') { Forwarded Complaints }
+                        @case ('returned') { Returned Complaints }
+                        @default { Complaints }
+                      }
+                    </h3>
+
+                    @if (!searchResult) {
+                      <p>Total Complaints: {{ totalElements }}</p>
+                    }
+                  </div>
+                </div>
+
+                @if (loadingComplaints()) {
+                  <p class="table-message">Loading complaints...</p>
+                }
+
+                @if (complaintError) {
+                  <div class="table-message">
+                    <p class="error-message">{{ complaintError }}</p>
+                    <button
+                      type="button"
+                      (click)="loadComplaints(currentPage)"
+                      [disabled]="loadingComplaints()">
+                      Retry
+                    </button>
+                  </div>
+                }
+
+                @if (!loadingComplaints() && !complaintError) {
+                  @if (searchResult || complaints.length > 0) {
+                    <div class="complaint-table-wrapper">
+                      <table class="complaint-table">
+                        <thead>
+                        <tr>
+                          <th>Tracking Number</th>
+                          <th>Complaint Title</th>
+                          <th>Road Name</th>
+                          <th>Road Location</th>
+                          <th>Submitted Date</th>
+                          <th>Complaint Status</th>
+                          <th>Assignment Status</th>
+                          <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                          @for (complaint of (searchResult ? [searchResult] : complaints); track complaint.id) {
+                            <tr>
+                              <td class="tracking-number-cell">{{ complaint.trackingNumber }}</td>
+                              <td>{{ complaint.title }}</td>
+                              <td>{{ complaint.roadName || 'N/A' }}</td>
+                              <td>{{ complaint.roadLocation || 'N/A' }}</td>
+                              <td>{{ complaint.submittedAt | date:'dd MMM yyyy' }}</td>
+
+                              <td>
+                                <span
+                                  class="status-badge"
+                                  [ngClass]="{
+                                    'status-new': complaint.statusCode === 'NEW',
+                                    'status-in-progress': complaint.statusCode === 'IN_PROGRESS',
+                                    'status-resolved': complaint.statusCode === 'RESOLVED',
+                                    'status-rejected': complaint.statusCode === 'REJECTED'
+                                  }">
+                                  {{ complaint.statusName || 'Unknown' }}
+                                </span>
+                              </td>
+
+                              <td>
+                                <span class="assignment-status-badge">
+                                  {{ complaint.assignmentStatus || 'N/A' }}
+                                </span>
+                              </td>
+
+                              <td>
+                                <div class="table-actions">
+                                  @if (isMainOfficer && complaint.statusCode === 'NEW') {
+                                    <button
+                                      type="button"
+                                      class="start-progress-button"
+                                      [disabled]="complaint.assignmentStatus === 'FORWARDED'"
+                                      (click)="openActionModal('START_PROGRESS', complaint)">
+                                      Start
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      class="reject-button"
+                                      [disabled]="complaint.assignmentStatus === 'FORWARDED'"
+                                      (click)="openActionModal('REJECT', complaint)">
+                                      Reject
+                                    </button>
+                                  }
+
+                                  @if (isMainOfficer && complaint.statusCode === 'IN_PROGRESS') {
+                                    <button
+                                      type="button"
+                                      class="resolve-button"
+                                      [disabled]="complaint.assignmentStatus === 'FORWARDED'"
+                                      (click)="openActionModal('RESOLVE', complaint)">
+                                      Resolve
+                                    </button>
+
+                                    <button
+                                      type="button"
+                                      class="reject-button"
+                                      [disabled]="complaint.assignmentStatus === 'FORWARDED'"
+                                      (click)="openActionModal('REJECT', complaint)">
+                                      Reject
+                                    </button>
+                                  }
+
+                                  @if (
+                                    isMainOfficer &&
+                                    (complaint.statusCode === 'NEW' || complaint.statusCode === 'IN_PROGRESS') &&
+                                    (complaint.assignmentStatus === 'ASSIGNED' || complaint.assignmentStatus === 'RETURNED')
+                                    ) {
+                                    <button
+                                      type="button"
+                                      class="forward-button"
+                                      (click)="openActionModal('FORWARD', complaint)">
+                                      Forward
+                                    </button>
+                                  }
+
+                                  <button
+                                    type="button"
+                                    class="view-details-button"
+                                    (click)="viewComplaintDetails(complaint.id)">
+                                    View
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+
+                    @if (!searchResult) {
+                      <div class="complaint-pagination">
+                        <p>
+                          Showing {{ currentPage * pageSize + 1 }}–{{ currentPage * pageSize + complaints.length }}
+                          of {{ totalElements }}
+                        </p>
+
+                        <div class="pagination-buttons">
+                          <button
+                            type="button"
+                            (click)="previousPage()"
+                            [disabled]="currentPage === 0 || loadingComplaints()">
+                            Previous
+                          </button>
+
+                          <span>
+                            Page {{ currentPage + 1 }} of {{ totalPages }}
+                          </span>
+
+                          <button
+                            type="button"
+                            (click)="nextPage()"
+                            [disabled]="currentPage >= totalPages - 1 || loadingComplaints()">
+                            Next
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  } @else {
+                    <p class="table-message">No complaints found.</p>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeModule === 'supporting-officers' && isMainOfficer) {
+          <div class="supporting-officers-section">
+
+            @if (isSupportingOfficerDetailsOpen) {
+              <ng-container [ngTemplateOutlet]="officerDetailsPage"></ng-container>
+            } @else {
+              <div class="complaints-heading">
+                <h2>Supporting Officers</h2>
+                <span>View supporting officers assigned to your district.</span>
+              </div>
+
+              <div class="complaint-tools">
+                <div class="complaint-search">
+                  <h3>Search Supporting Officer</h3>
+
+                  <div class="complaint-search-controls">
+                    <input
+                      type="text"
+                      placeholder="Search by officer name or email"
+                      [(ngModel)]="supportingOfficerSearch"
+                      (ngModelChange)="searchSupportingOfficers()">
+
+                    <button
+                      type="button"
+                      (click)="clearSupportingOfficerSearch()">
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="complaint-table-container">
+                <div class="complaint-table-header">
+                  <div>
+                    <h3>Supporting Officer List</h3>
+                    <p>Total Supporting Officers: {{ supportingOfficerTotalElements }}</p>
+                  </div>
+                </div>
+
+                @if (loadingSupportingOfficers()) {
+                  <p class="table-message">Loading supporting officers...</p>
+                }
+
+                @if (supportingOfficersError) {
+                  <div class="table-message">
+                    <p class="error-message">{{ supportingOfficersError }}</p>
+
+                    <button
+                      type="button"
+                      (click)="loadSupportingOfficers(supportingOfficerCurrentPage)"
+                      [disabled]="loadingSupportingOfficers()">
+                      Retry
+                    </button>
+                  </div>
+                }
+
+                @if (!loadingSupportingOfficers() && !supportingOfficersError) {
+                  @if (filteredSupportingOfficers.length > 0) {
+                    <div class="complaint-table-wrapper">
+                      <table class="complaint-table">
+                        <thead>
+                        <tr>
+                          <th>Officer Name</th>
+                          <th>Email Address</th>
+                          <th>Employee ID</th>
+                          <th>Account Status</th>
+                          <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                          @for (officer of filteredSupportingOfficers; track officer.id) {
+                            <tr>
+                              <td>{{ officer.fullName || 'N/A' }}</td>
+                              <td>{{ officer.email || 'N/A' }}</td>
+                              <td>{{ officer.employeeId || 'N/A' }}</td>
+
+                              <td>
+                                <span
+                                  class="status-badge"
+                                  [ngClass]="officer.active ? 'status-resolved' : 'status-rejected'">
+                                  {{ officer.active ? 'Active' : 'Inactive' }}
+                                </span>
+                              </td>
+
+                              <td>
+                                <button
+                                  type="button"
+                                  class="view-details-button"
+                                  (click)="viewSupportingOfficerDetails(officer.id)">
+                                  View Details
+                                </button>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="table-message">
+                      {{ supportingOfficerSearch.trim()
+                      ? 'No supporting officers match your search.'
+                      : 'No supporting officers found in your district.' }}
+                    </p>
+                  }
+
+                  @if (supportingOfficerTotalElements > 0) {
+                    <div class="complaint-pagination">
+                      <p>
+                        Showing {{ supportingOfficerStartIndex }}–{{ supportingOfficerEndIndex }}
+                        of {{ supportingOfficerTotalElements }}
+                      </p>
+
+                      <div class="pagination-buttons">
+                        <button
+                          type="button"
+                          (click)="previousSupportingOfficerPage()"
+                          [disabled]="supportingOfficerCurrentPage === 0 || loadingSupportingOfficers()">
+                          Previous
+                        </button>
+
+                        <span>
+                          Page {{ supportingOfficerCurrentPage + 1 }}
+                          of {{ supportingOfficerTotalPages }}
+                        </span>
+
+                        <button
+                          type="button"
+                          (click)="nextSupportingOfficerPage()"
+                          [disabled]="supportingOfficerCurrentPage >= supportingOfficerTotalPages - 1 || loadingSupportingOfficers()">
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeModule === 'officer-management' && isAdmin) {
+          <div class="supporting-officers-section">
+            @if (isSupportingOfficerDetailsOpen) {
+              <ng-container [ngTemplateOutlet]="officerDetailsPage"></ng-container>
+            } @else {
+              <div class="complaints-heading">
+                <h2>Officer Management</h2>
+                <span>Deactivate officers who leave, check district slots, and register replacements.</span>
+              </div>
+
+              @if (officerStatusMessage) {
+                <p class="success-message">{{ officerStatusMessage }}</p>
+              }
+
+              <div class="admin-filter-panel">
+                <label>
+                  Division
+                  <select [(ngModel)]="officerFilterDivisionId" (ngModelChange)="onOfficerDivisionChange()">
+                    <option [ngValue]="null">All divisions</option>
+                    @for (division of divisions; track division.id) {
+                      <option [ngValue]="division.id">{{ division.divisionName }}</option>
+                    }
+                  </select>
+                </label>
+
+                <label>
+                  District
+                  <select
+                    [(ngModel)]="officerFilterDistrictId"
+                    (ngModelChange)="refreshOfficerManagement(0)"
+                    [disabled]="officerFilterDivisionId === null">
+                    <option [ngValue]="null">All districts</option>
+                    @for (district of officerFilterDistricts; track district.id) {
+                      <option [ngValue]="district.id">{{ district.districtName }}</option>
+                    }
+                  </select>
+                </label>
+
+                <label>
+                  Officer Type
+                  <select [(ngModel)]="officerFilterType" (ngModelChange)="loadManagedOfficers(0)">
+                    <option [ngValue]="null">All types</option>
+                    <option ngValue="MAIN_OFFICER">Main Officer</option>
+                    <option ngValue="SUPPORTING_OFFICER">Supporting Officer</option>
+                  </select>
+                </label>
+
+                <label>
+                  Account Status
+                  <select [(ngModel)]="officerFilterActive" (ngModelChange)="loadManagedOfficers(0)">
+                    <option [ngValue]="null">All statuses</option>
+                    <option [ngValue]="true">Active</option>
+                    <option [ngValue]="false">Inactive</option>
+                  </select>
+                </label>
+
+                <div class="admin-filter-actions">
+                  <button type="button" class="secondary" (click)="clearOfficerFilters()">Clear</button>
+                </div>
+              </div>
+
+              <div class="complaint-table-container">
+                <div class="complaint-table-header">
+                  <div>
+                    <h3>District Slots</h3>
+                    <p>Each district has one Main Officer slot and one Supporting Officer slot.</p>
+                  </div>
+                </div>
+
+                @if (officerFilterDistrictId === null) {
+                  <p class="table-message">
+                    Select a division and district to see which slots are occupied or available.
+                    Empty slots can only be checked one district at a time.
+                  </p>
+                } @else {
+                  @if (loadingDistrictSlots()) {
+                    <p class="table-message">Loading district slots...</p>
+                  }
+
+                  @if (districtSlotsError) {
+                    <p class="table-message error-message">{{ districtSlotsError }}</p>
+                  }
+
+                  @if (districtSlotsIncomplete) {
+                    <p class="slot-note slot-warning">
+                      This district has more registered officers than could be loaded at once, so slot information may be incomplete.
+                    </p>
+                  }
+
+                  @if (!loadingDistrictSlots() && districtSlots.length > 0) {
+                    <div class="slot-grid">
+                      @for (slot of districtSlots; track slot.officerType) {
+                        <div class="slot-card" [class.slot-card-available]="!slot.holder">
+                          <div class="slot-card-header">
+                            <h4>{{ slot.label }}</h4>
+                            <span
+                              class="status-badge"
+                              [ngClass]="slot.holder ? 'status-in-progress' : 'status-resolved'">
+                              {{ slot.holder ? 'Occupied' : 'Available' }}
+                            </span>
+                          </div>
+
+                          @if (slot.holder; as holder) {
+                            <p><strong>{{ holder.fullName }}</strong> · {{ holder.email }}</p>
+                            <p class="slot-note">
+                              Holding since {{ holder.districtAssignedAt ? (holder.districtAssignedAt | date:'mediumDate') : 'N/A' }}
+                            </p>
+
+                            @if (!holder.active) {
+                              <p class="slot-note slot-warning">
+                                This officer is inactive but still holds the slot, because they were deactivated before
+                                slots were released automatically. Release the slot to allow a replacement to register.
+                              </p>
+                              <div class="officer-action-buttons">
+                                <button
+                                  type="button"
+                                  class="officer-action-button danger"
+                                  (click)="openOfficerStatusModal(holder, 'DEACTIVATE')">
+                                  Release Slot
+                                </button>
+                              </div>
+                            }
+
+                            @if (slot.awaitingVerification > 0) {
+                              <p class="slot-note">
+                                {{ slot.awaitingVerification }} registration(s) for this slot are awaiting email
+                                verification. They cannot be verified while the slot is occupied.
+                              </p>
+                            }
+                          } @else {
+                            <p class="slot-note">
+                              No officer holds this slot. Send the registration link to the replacement officer.
+                              They complete the existing registration form and verify their email with the code sent
+                              to them. The slot is assigned on verification, and complaints still held by the previous
+                              officer are handed over automatically.
+                            </p>
+
+                            @if (slot.awaitingVerification > 0) {
+                              <p class="slot-note slot-warning">
+                                {{ slot.awaitingVerification }} registration(s) for this slot are awaiting email
+                                verification. The first officer to verify receives the slot.
+                              </p>
+                            }
+
+                            <div class="officer-action-buttons">
+                              <a class="officer-action-button" [href]="slot.registrationUrl" target="_blank" rel="noopener">
+                                Open Registration Form
+                              </a>
+                              <button
+                                type="button"
+                                class="officer-action-button secondary"
+                                (click)="copyRegistrationLink(slot.registrationUrl)">
+                                {{ copiedRegistrationLink === slot.registrationUrl ? 'Link Copied' : 'Copy Registration Link' }}
+                              </button>
+                            </div>
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+
+              <div class="complaint-table-container">
+                <div class="complaint-table-header">
+                  <div>
+                    <h3>Officer List</h3>
+                    <p>Total Officers: {{ managedOfficerTotalElements }}</p>
+                  </div>
+                </div>
+
+                @if (loadingManagedOfficers()) {
+                  <p class="table-message">Loading officers...</p>
+                }
+
+                @if (managedOfficersError) {
+                  <div class="table-message">
+                    <p class="error-message">{{ managedOfficersError }}</p>
+                    <button
+                      type="button"
+                      (click)="loadManagedOfficers(managedOfficerPage)"
+                      [disabled]="loadingManagedOfficers()">
+                      Retry
+                    </button>
+                  </div>
+                }
+
+                @if (!loadingManagedOfficers() && !managedOfficersError) {
+                  @if (managedOfficers.length > 0) {
+                    <div class="complaint-table-wrapper">
+                      <table class="complaint-table">
+                        <thead>
+                        <tr>
+                          <th>Officer</th>
+                          <th>Type</th>
+                          <th>District</th>
+                          <th>Email</th>
+                          <th>Status</th>
+                          <th>District Slot</th>
+                          <th>Action</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                          @for (officer of managedOfficers; track officer.id) {
+                            <tr>
+                              <td>
+                                {{ officer.fullName || 'N/A' }}
+                                <span class="table-subtext">{{ officer.email }}</span>
+                              </td>
+                              <td>{{ formatOfficerType(officer.officerType) }}</td>
+                              <td>{{ officer.requestedDistrictName || 'N/A' }}</td>
+                              <td>
+                                <span
+                                  class="status-badge"
+                                  [ngClass]="officer.emailVerified ? 'status-resolved' : 'status-new'">
+                                  {{ officer.emailVerified ? 'Verified' : 'Not Verified' }}
+                                </span>
+                              </td>
+                              <td>
+                                <span
+                                  class="status-badge"
+                                  [ngClass]="officer.active ? 'status-resolved' : 'status-rejected'">
+                                  {{ officer.active ? 'Active' : 'Inactive' }}
+                                </span>
+                              </td>
+                              <td>
+                                <span
+                                  class="status-badge"
+                                  [ngClass]="isReleasePending(officer) ? 'status-in-progress' : officer.holdsDistrictSlot ? 'status-resolved' : 'status-new'">
+                                  {{ isReleasePending(officer) ? 'Held (inactive)' : officer.holdsDistrictSlot ? 'Holds slot' : 'No slot' }}
+                                </span>
+                              </td>
+                              <td>
+                                <div class="officer-action-buttons">
+                                  <button
+                                    type="button"
+                                    class="view-details-button"
+                                    (click)="viewSupportingOfficerDetails(officer.id)">
+                                    View
+                                  </button>
+                                  <ng-container
+                                    [ngTemplateOutlet]="officerStatusButtons"
+                                    [ngTemplateOutletContext]="{ $implicit: officer }"></ng-container>
+                                </div>
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  } @else {
+                    <p class="table-message">No officers match the selected filters.</p>
+                  }
+
+                  @if (managedOfficerTotalElements > 0) {
+                    <div class="complaint-pagination">
+                      <p>
+                        Showing {{ managedOfficerStartIndex }}–{{ managedOfficerEndIndex }}
+                        of {{ managedOfficerTotalElements }}
+                      </p>
+
+                      <div class="pagination-buttons">
+                        <button
+                          type="button"
+                          (click)="previousManagedOfficerPage()"
+                          [disabled]="managedOfficerPage === 0 || loadingManagedOfficers()">
+                          Previous
+                        </button>
+
+                        <span>Page {{ managedOfficerPage + 1 }} of {{ managedOfficerTotalPages }}</span>
+
+                        <button
+                          type="button"
+                          (click)="nextManagedOfficerPage()"
+                          [disabled]="managedOfficerPage >= managedOfficerTotalPages - 1 || loadingManagedOfficers()">
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @if (activeModule === 'complaints' && isSuperAdmin) {
+          <div class="supporting-officers-section">
+            <div class="complaints-heading">
+              <h2>All Complaints</h2>
+              <span>View-only. Status changes and assignments are handled by the assigned officers.</span>
+            </div>
+
+            <form class="admin-filter-panel" (ngSubmit)="applyAdminComplaintFilters()">
+              <label>
+                Tracking Number
+                <input type="text" name="trackingNumber" placeholder="e.g. CMS-2026-001"
+                       [(ngModel)]="adminComplaintFilter.trackingNumber">
+              </label>
+
+              <label>
+                Status
+                <select name="statusId" [(ngModel)]="adminComplaintFilter.statusId">
+                  <option [ngValue]="null">All statuses</option>
+                  @for (status of complaintStatuses; track status.id) {
+                    <option [ngValue]="status.id">{{ status.name }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                Assignment Status
+                <select name="assignmentStatus" [(ngModel)]="adminComplaintFilter.assignmentStatus">
+                  <option [ngValue]="null">All assignment statuses</option>
+                  @for (assignmentStatus of assignmentStatuses; track assignmentStatus) {
+                    <option [ngValue]="assignmentStatus">{{ assignmentStatus.replace('_', ' ') }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                Division
+                <select name="divisionId" [(ngModel)]="adminComplaintFilter.divisionId"
+                        (ngModelChange)="onAdminComplaintDivisionChange()">
+                  <option [ngValue]="null">All divisions</option>
+                  @for (division of divisions; track division.id) {
+                    <option [ngValue]="division.id">{{ division.divisionName }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                District
+                <select name="districtId" [(ngModel)]="adminComplaintFilter.districtId"
+                        [disabled]="adminComplaintFilter.divisionId === null">
+                  <option [ngValue]="null">All districts</option>
+                  @for (district of adminComplaintDistricts; track district.id) {
+                    <option [ngValue]="district.id">{{ district.districtName }}</option>
+                  }
+                </select>
+              </label>
+
+              <label>
+                From Date
+                <input type="date" name="from" [(ngModel)]="adminComplaintFilter.from">
+              </label>
+
+              <label>
+                To Date
+                <input type="date" name="to" [(ngModel)]="adminComplaintFilter.to">
+              </label>
+
+              <div class="admin-filter-actions">
+                <button type="submit" [disabled]="loadingAdminComplaints()">Apply</button>
+                <button type="button" class="secondary" (click)="clearAdminComplaintFilters()">Clear</button>
+              </div>
+            </form>
+
+            <div class="complaint-table-container">
+              <div class="complaint-table-header">
+                <div>
+                  <h3>Complaint List</h3>
+                  <p>Total Complaints: {{ adminComplaintTotalElements }}</p>
+                </div>
+              </div>
+
+              @if (loadingAdminComplaints()) {
+                <p class="table-message">Loading complaints...</p>
+              }
+
+              @if (adminComplaintsError) {
+                <p class="table-message error-message">{{ adminComplaintsError }}</p>
+              }
+
+              @if (!loadingAdminComplaints() && !adminComplaintsError) {
+                @if (adminComplaints.length > 0) {
+                  <div class="complaint-table-wrapper">
+                    <table class="complaint-table">
+                      <thead>
+                      <tr>
+                        <th>Tracking Number</th>
+                        <th>Complaint Title</th>
+                        <th>District</th>
+                        <th>Status</th>
+                        <th>Assignment</th>
+                        <th>Submitted Date</th>
+                        <th>Action</th>
+                      </tr>
+                      </thead>
+
+                      <tbody>
+                        @for (complaint of adminComplaints; track complaint.id) {
+                          <tr>
+                            <td class="tracking-number-cell">{{ complaint.trackingNumber }}</td>
+                            <td>{{ complaint.title || 'N/A' }}</td>
+                            <td>{{ complaint.districtName || 'N/A' }}</td>
+                            <td>
+                              <span
+                                class="status-badge"
+                                [ngClass]="{
+                                  'status-new': complaint.statusCode === 'NEW',
+                                  'status-in-progress': complaint.statusCode === 'IN_PROGRESS',
+                                  'status-resolved': complaint.statusCode === 'RESOLVED',
+                                  'status-rejected': complaint.statusCode === 'REJECTED'
+                                }">
+                                {{ complaint.statusName || 'Unknown Status' }}
+                              </span>
+                            </td>
+                            <td>{{ complaint.assignmentStatus ? complaint.assignmentStatus.replace('_', ' ') : 'N/A' }}</td>
+                            <td>{{ complaint.submittedAt | date:'dd MMM yyyy' }}</td>
+                            <td>
+                              <button
+                                type="button"
+                                class="view-details-button"
+                                (click)="viewComplaintDetails(complaint.id)">
+                                View Details
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="table-message">No complaints match the selected filters.</p>
+                }
+
+                @if (adminComplaintTotalElements > 0) {
+                  <div class="complaint-pagination">
+                    <p>
+                      Showing {{ adminComplaintStartIndex }}–{{ adminComplaintEndIndex }}
+                      of {{ adminComplaintTotalElements }}
+                    </p>
+
+                    <div class="pagination-buttons">
+                      <button
+                        type="button"
+                        (click)="previousAdminComplaintPage()"
+                        [disabled]="adminComplaintPage === 0 || loadingAdminComplaints()">
+                        Previous
+                      </button>
+
+                      <span>Page {{ adminComplaintPage + 1 }} of {{ adminComplaintTotalPages }}</span>
+
+                      <button
+                        type="button"
+                        (click)="nextAdminComplaintPage()"
+                        [disabled]="adminComplaintPage >= adminComplaintTotalPages - 1 || loadingAdminComplaints()">
+                        Next
+                      </button>
+                    </div>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        @if (activeModule === 'admin-invitations' && isSuperAdmin) {
+          <div class="supporting-officers-section">
+            <div class="complaints-heading">
+              <h2>Admin Invitations</h2>
+              <span>Only the Super Admin can invite new administrators.</span>
+            </div>
+
+            <div class="complaint-table-container">
+              <div class="complaint-table-header">
+                <div>
+                  <h3>Invite an Administrator</h3>
+                  <p>
+                    An email with a sign-up link is sent. The link can be used once and expires after 24 hours.
+                    Sent invitations cannot be listed here, because the backend does not provide that information.
+                  </p>
+                </div>
+              </div>
+
+              <form class="admin-filter-panel invitation-form" (ngSubmit)="sendAdminInvitation()">
+                <label>
+                  Email Address
+                  <input type="email" name="invitationEmail" placeholder="name@example.com"
+                         [(ngModel)]="invitationEmail" [disabled]="sendingInvitation">
+                </label>
+
+                <div class="admin-filter-actions">
+                  <button type="submit" [disabled]="sendingInvitation || !invitationEmail.trim()">
+                    {{ sendingInvitation ? 'Sending...' : 'Send Invitation' }}
+                  </button>
+                </div>
+              </form>
+
+              @if (invitationSuccess) {
+                <p class="success-message">{{ invitationSuccess }}</p>
+              }
+
+              @if (invitationError) {
+                <p class="error-message">{{ invitationError }}</p>
+              }
+            </div>
+          </div>
+        }
+
+        @if (activeModule === 'system-roles' && isSuperAdmin) {
+          <div class="supporting-officers-section">
+            <div class="complaints-heading">
+              <h2>System Roles</h2>
+              <span>View-only.</span>
+            </div>
+
+            <div class="complaint-table-container">
+              @if (loadingSystemRoles()) {
+                <p class="table-message">Loading system roles...</p>
+              }
+
+              @if (systemRolesError) {
+                <div class="table-message">
+                  <p class="error-message">{{ systemRolesError }}</p>
+                  <button type="button" (click)="loadSystemRoles()" [disabled]="loadingSystemRoles()">Retry</button>
+                </div>
+              }
+
+              @if (!loadingSystemRoles() && !systemRolesError) {
+                @if (systemRoles.length > 0) {
+                  <div class="complaint-table-wrapper">
+                    <table class="complaint-table">
+                      <thead>
+                      <tr>
+                        <th>Role</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                      </tr>
+                      </thead>
+
+                      <tbody>
+                        @for (role of systemRoles; track role.id) {
+                          <tr>
+                            <td class="tracking-number-cell">{{ role.roleName }}</td>
+                            <td>{{ role.description || 'N/A' }}</td>
+                            <td>
+                              <span class="status-badge" [ngClass]="role.active ? 'status-resolved' : 'status-rejected'">
+                                {{ role.active ? 'Active' : 'Inactive' }}
+                              </span>
+                            </td>
+                            <td>{{ role.createdAt ? (role.createdAt | date:'dd MMM yyyy') : 'N/A' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  <p class="table-message">No system roles found.</p>
+                }
+              }
+            </div>
+          </div>
+        }
+      }
+    </section>
+  </main>
+</div>
+
+@if (isActionModalOpen && pendingAction && pendingActionComplaint) {
+  <div class="modal-overlay">
+    <div class="action-confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="action-modal-title">
+      <div class="action-modal-header">
+        <h2 id="action-modal-title">{{ actionModalTitle }}</h2>
+
+        <button
+          type="button"
+          class="modal-close-button"
+          aria-label="Close"
+          [disabled]="submittingAction"
+          (click)="closeActionModal()">
+          &times;
+        </button>
+      </div>
+
+      <div class="action-modal-body">
+        <p>{{ actionModalMessage }}</p>
+        <p><strong>Tracking Number:</strong> {{ pendingActionComplaint.trackingNumber }}</p>
+        <p><strong>Complaint:</strong> {{ pendingActionComplaint.title }}</p>
+
+        @if (isRemarksRequired) {
+          <label for="action-remarks">Remarks <span>*</span></label>
+          <textarea
+            id="action-remarks"
+            rows="4"
+            [(ngModel)]="actionRemarks"
+            placeholder="Enter your remarks">
+          </textarea>
+        }
+
+        @if (actionModalError) {
+          <p class="error-message">{{ actionModalError }}</p>
+        }
+      </div>
+
+      <div class="action-modal-footer">
+        <button
+          type="button"
+          class="modal-cancel-button"
+          [disabled]="submittingAction"
+          (click)="closeActionModal()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="modal-confirm-button"
+          [disabled]="submittingAction"
+          (click)="confirmComplaintAction()">
+          {{ submittingAction ? 'Processing...' : 'Yes, Confirm' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (actionComplaintError) {
+  <div class="error-message">
+    {{ actionComplaintError }}
+  </div>
+}
+
+<ng-template #officerDetailsPage>
+  <div class="supporting-officer-details-page">
+    <div class="complaint-details-page-header">
+      <div class="details-page-title">
+        <h2>{{ isAdmin ? 'Officer Details' : 'Supporting Officer Details' }}</h2>
+      </div>
+
+      <button
+        type="button"
+        class="details-back-button"
+        (click)="closeSupportingOfficerDetails()">
+        <span>←</span>
+        Back to Officers
+      </button>
+    </div>
+
+    @if (loadingSupportingOfficerDetails) {
+      <div class="details-loading">
+        <p>{{ isAdmin ? 'Loading officer details...' : 'Loading supporting officer details...' }}</p>
+      </div>
+    }
+
+    @if (supportingOfficerDetailsError) {
+      <p class="error-message">{{ supportingOfficerDetailsError }}</p>
+    }
+
+    @if (selectedSupportingOfficer; as officer) {
+      <div class="details-overview">
+        <div>
+          <span class="details-label">OFFICER NAME</span>
+          <h3>{{ officer.fullName }}</h3>
+          <p>{{ officer.email }}</p>
+        </div>
+
+        <span
+          class="status-badge"
+          [ngClass]="officer.active ? 'status-resolved' : 'status-rejected'">
+          {{ officer.active ? 'Active' : 'Inactive' }}
+        </span>
+      </div>
+
+      <div class="details-section">
+        <h3 class="details-section-title">Personal & Professional Information</h3>
+
+        <div class="details-grid">
+          <div class="details-item">
+            <span class="details-label">Full Name</span>
+            <p>{{ officer.fullName || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Email Address</span>
+            <p>{{ officer.email || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Phone Number</span>
+            <p>{{ officer.phoneNumber || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Employee ID</span>
+            <p>{{ officer.employeeId || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Designation</span>
+            <p>{{ officer.designation || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Officer Type</span>
+            <p>{{ officer.officerType || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">System Role</span>
+            <p>{{ officer.roleName || 'N/A' }}</p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Assigned District</span>
+            <p>{{ officer.requestedDistrictName || 'N/A' }}</p>
+          </div>
+
+          @if (isAdmin) {
+            <div class="details-item">
+              <span class="details-label">District Slot</span>
+              <p>
+                <span
+                  class="status-badge"
+                  [ngClass]="officer.holdsDistrictSlot ? 'status-resolved' : 'status-new'">
+                  {{ officer.holdsDistrictSlot ? 'Holds slot' : 'No slot' }}
+                </span>
+              </p>
+            </div>
+
+            <div class="details-item">
+              <span class="details-label">Slot Assigned At</span>
+              <p>{{ officer.districtAssignedAt ? (officer.districtAssignedAt | date:'medium') : 'N/A' }}</p>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (isAdmin) {
+        <div class="officer-detail-actions">
+          <ng-container
+            [ngTemplateOutlet]="officerStatusButtons"
+            [ngTemplateOutletContext]="{ $implicit: officer }"></ng-container>
+        </div>
+      }
+
+      <div class="details-section">
+        <h3 class="details-section-title">Account Information</h3>
+
+        <div class="details-grid">
+          <div class="details-item">
+            <span class="details-label">Email Verification</span>
+            <p>
+              <span
+                class="status-badge"
+                [ngClass]="officer.emailVerified ? 'status-resolved' : 'status-rejected'">
+                {{ officer.emailVerified ? 'Verified' : 'Not Verified' }}
+              </span>
+            </p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Account Status</span>
+            <p>
+              <span
+                class="status-badge"
+                [ngClass]="officer.active ? 'status-resolved' : 'status-rejected'">
+                {{ officer.active ? 'Active' : 'Inactive' }}
+              </span>
+            </p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Last Login</span>
+            <p>
+              {{ officer.lastLoginAt
+              ? (officer.lastLoginAt | date:'medium')
+              : 'Never logged in' }}
+            </p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Created At</span>
+            <p>
+              {{ officer.createdAt
+              ? (officer.createdAt | date:'medium')
+              : 'N/A' }}
+            </p>
+          </div>
+
+          <div class="details-item">
+            <span class="details-label">Last Updated</span>
+            <p>
+              {{ officer.updatedAt
+              ? (officer.updatedAt | date:'medium')
+              : 'N/A' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
+
+<ng-template #officerStatusButtons let-officer>
+  @if (officer.active) {
+    <button type="button" class="officer-action-button danger" (click)="openOfficerStatusModal(officer, 'DEACTIVATE')">
+      Deactivate
+    </button>
+  } @else {
+    <button type="button" class="officer-action-button" (click)="openOfficerStatusModal(officer, 'REACTIVATE')">
+      Reactivate
+    </button>
+
+    @if (officer.holdsDistrictSlot) {
+      <button type="button" class="officer-action-button danger" (click)="openOfficerStatusModal(officer, 'DEACTIVATE')">
+        Release Slot
+      </button>
+    }
+  }
+</ng-template>
+
+@if (officerStatusTarget && officerStatusAction; as action) {
+  <div class="modal-overlay">
+    <div class="action-confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="officer-status-modal-title">
+      <div class="action-modal-header">
+        <h2 id="officer-status-modal-title">
+          @if (action !== 'DEACTIVATE') {
+            Reactivate Officer
+          } @else if (officerStatusTarget.active) {
+            Deactivate Officer
+          } @else {
+            Release District Slot
+          }
+        </h2>
+
+        <button
+          type="button"
+          class="modal-close-button"
+          aria-label="Close"
+          [disabled]="submittingOfficerStatus"
+          (click)="closeOfficerStatusModal()">
+          &times;
+        </button>
+      </div>
+
+      <div class="action-modal-body">
+        <p>
+          <strong>{{ officerStatusTarget.fullName }}</strong> ·
+          {{ formatOfficerType(officerStatusTarget.officerType) }},
+          {{ officerStatusTarget.requestedDistrictName || 'N/A' }}
+        </p>
+
+        @if (action === 'DEACTIVATE') {
+          @if (officerStatusTarget.active) {
+            <p>The officer will be signed out and will no longer be able to log in.</p>
+          }
+
+          @if (officerStatusTarget.holdsDistrictSlot) {
+            <p>
+              Their {{ formatOfficerType(officerStatusTarget.officerType) }} slot for
+              {{ officerStatusTarget.requestedDistrictName }} will be released so a replacement can register.
+            </p>
+          } @else {
+            <p>This officer does not hold a district slot, so no slot is released.</p>
+          }
+
+          <p>
+            The officer record, complaint history, assignment history and remarks are kept. Complaints currently
+            held by this officer stay with them until a replacement of the same type verifies their email, and are
+            then handed over automatically.
+          </p>
+        } @else {
+          @if (!officerStatusTarget.emailVerified) {
+            <p>
+              This officer has not verified their email. They will be reactivated and receive the district slot
+              when they verify, if it is still free.
+            </p>
+          } @else if (officerStatusTarget.holdsDistrictSlot) {
+            <p>This officer still holds their district slot and will simply be reactivated.</p>
+          } @else {
+            <p>
+              The {{ formatOfficerType(officerStatusTarget.officerType) }} slot for
+              {{ officerStatusTarget.requestedDistrictName }} is restored only if no other officer holds it.
+              If a replacement already holds it, the reactivation is refused.
+            </p>
+            <p>
+              When the slot is restored, the district's pending complaints and complaints held by inactive
+              officers of the same type are handed over to this officer.
+            </p>
+          }
+        }
+
+        @if (officerStatusError) {
+          <p class="error-message">{{ officerStatusError }}</p>
+        }
+      </div>
+
+      <div class="action-modal-footer">
+        <button
+          type="button"
+          class="modal-cancel-button"
+          [disabled]="submittingOfficerStatus"
+          (click)="closeOfficerStatusModal()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="modal-confirm-button"
+          [class.modal-danger-button]="action === 'DEACTIVATE'"
+          [disabled]="submittingOfficerStatus"
+          (click)="confirmOfficerStatusChange()">
+          {{ submittingOfficerStatus ? 'Processing...' : 'Yes, Confirm' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

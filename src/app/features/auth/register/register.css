@@ -1,0 +1,147 @@
+
+.register-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  background: #f3f6fa;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.register-card h2 {
+  margin: 0 0 8px;
+  color: #173b65;
+  font-size: 28px;
+  text-align: center;
+}
+
+.register-card > p {
+  margin-bottom: 30px;
+  color: #64748b;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group select:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.form-group small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .register-container {
+    padding: 20px 12px;
+  }
+
+  .register-card {
+    padding: 24px 18px;
+  }
+
+  .register-card h2 {
+    font-size: 23px;
+  }
+}
+
+.form-group input.invalid,
+.form-group select.invalid {
+  border: 1px solid #dc2626 !important;
+  background-color: #fef2f2;
+}
+
+.form-group input.invalid:focus,
+.form-group select.invalid:focus {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.field-error {
+  display: block;
+  color: #dc2626 !important;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.register-card button {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin: 15px auto 0;
+  padding: 13px 24px;
+  border: none;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #173b65, #2563eb);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 10px rgba(23, 59, 101, 0.2);
+}
+
+.register-card button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #123052, #1d4ed8);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(23, 59, 101, 0.3);
+}
+
+.register-card button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.register-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
