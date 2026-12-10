@@ -1760,6 +1760,7 @@ button:disabled {
   .content-header {
     padding: 10px 14px;
     flex-wrap: wrap;
+    align-items: center;
   }
 
   .content-body {
@@ -2101,10 +2102,6 @@ button:disabled {
 }
 
 @media (max-width: 768px) {
-  .content-header {
-    align-items: center;
-  }
-
   .header-user-info {
     min-width: 0;
   }
