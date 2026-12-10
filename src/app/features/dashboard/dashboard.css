@@ -1857,6 +1857,7 @@ button:disabled {
   .complaint-details-page-header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 10px;
   }
 
   .details-page-title h2 {
@@ -1904,10 +1905,6 @@ button:disabled {
 
   .assignment-history-details {
     grid-template-columns: 1fr;
-  }
-
-  .complaint-details-page-header {
-    gap: 10px;
   }
 
   .details-section,
