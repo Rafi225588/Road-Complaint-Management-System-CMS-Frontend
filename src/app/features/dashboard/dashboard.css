@@ -132,7 +132,7 @@
 .dashboard-section {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 14px;
 }
 
 .dashboard-summary,
@@ -2014,10 +2014,6 @@ button:disabled {
     text-align: center;
     order: -1;
   }
-}
-
-.dashboard-section {
-  gap: 14px;
 }
 
 .dashboard-summary,
